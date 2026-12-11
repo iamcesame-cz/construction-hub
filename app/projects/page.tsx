@@ -7,7 +7,7 @@ export const instant = false;
 
 const projectFields = [
   { name: "name", label: "Name", required: true },
-  { name: "status", label: "Status", type: "select", options: { active: "Active", paused: "Paused", completed: "Completed" } },
+  { name: "status", label: "Status", type: "select", options: { active: "Active", paused: "Paused", completed: "Completed", cancelled: "Cancelled" } },
   { name: "manager", label: "Manager" },
   { name: "budget", label: "Budget", type: "number" },
   { name: "end_date", label: "End Date", type: "date" },
