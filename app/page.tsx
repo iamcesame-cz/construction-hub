@@ -44,9 +44,11 @@ export default function Dashboard() {
   const unreadAlerts = alerts.filter((a) => !a.read);
   const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
   const totalSpent = projects.reduce((s, p) => s + p.spent, 0);
-  const avgProgress = Math.round(
-    activeProjects.reduce((s, p) => s + p.progress, 0) / activeProjects.length
-  );
+  const avgProgress = activeProjects.length
+    ? Math.round(
+        activeProjects.reduce((s, p) => s + p.progress, 0) / activeProjects.length
+      )
+    : 0;
 
   const recentFinance = [...finances]
     .sort((a, b) => b.date.localeCompare(a.date))

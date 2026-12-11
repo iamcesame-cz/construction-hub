@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 
 const navSections = [
@@ -43,8 +43,14 @@ const titleMap: Record<string, string> = {
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [today, setToday] = useState("");
+
+  async function logout() {
+    await fetch("/api/logout", { method: "POST" });
+    router.replace("/login");
+  }
 
   useEffect(() => {
     setToday(
@@ -57,6 +63,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const current = pathname ?? "/";
+  if (current === "/login") return <>{children}</>;
   const eyebrow = eyebrowMap[current] ?? "CONSTRUCTION OPERATIONS";
   const pageTitle = titleMap[current] ?? "Dashboard";
 
@@ -133,6 +140,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               System Administrator
             </p>
           </div>
+          <button
+            onClick={logout}
+            title="Log out"
+            className="p-1.5 rounded text-slate-400 hover:text-[#00004d] hover:bg-[#f1f2f8]"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
         </div>
       </aside>
 
