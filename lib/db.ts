@@ -13,6 +13,25 @@ export function getSupabase() {
   return client;
 }
 
+// Server-side only. Uses the service-role key (bypasses RLS) when available so
+// writes from the authenticated API routes succeed; falls back to the public
+// key so a missing service key never breaks reads. Never import from a client
+// component — the service key must not ship to the browser.
+let adminClient: ReturnType<typeof createClient> | null = null;
+
+export function getSupabaseAdmin() {
+  if (!adminClient) {
+    const key =
+      process.env.SUPABASE_SERVICE_ROLE_KEY ??
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+    adminClient = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      key,
+    );
+  }
+  return adminClient;
+}
+
 export async function getProjects(): Promise<Project[]> {
   const { data } = await getSupabase().from("projects").select("*").order("id");
   return data ?? [];
@@ -43,12 +62,25 @@ export async function getAlerts(): Promise<Alert[]> {
   return data ?? [];
 }
 
+// Writes go through server routes that require the session cookie, so the
+// browser never writes to Supabase with the public key.
+async function apiFetch(path: string, init: RequestInit): Promise<void> {
+  const res = await fetch(path, { credentials: "same-origin", ...init });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Save failed (${res.status})`);
+  }
+}
+
 export async function addRecord(
   table: string,
   row: Record<string, unknown>
 ): Promise<void> {
-  const { error } = await getSupabase().from(table).insert(row as never);
-  if (error) throw new Error(error.message);
+  await apiFetch(`/api/records/${table}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(row),
+  });
 }
 
 export async function updateRecord(
@@ -56,17 +88,17 @@ export async function updateRecord(
   id: string,
   row: Record<string, unknown>
 ): Promise<void> {
-  const { error } = await getSupabase().from(table).update(row as never).eq("id", id);
-  if (error) throw new Error(error.message);
+  await apiFetch(`/api/records/${table}/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(row),
+  });
 }
 
 export async function deleteRecord(table: string, id: string): Promise<void> {
-  const { error } = await getSupabase().from(table).delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  await apiFetch(`/api/records/${table}/${id}`, { method: "DELETE" });
 }
 
 export async function deleteAll(table: string): Promise<void> {
-  // Supabase rejects an unfiltered delete; neq("") matches every row.
-  const { error } = await getSupabase().from(table).delete().neq("id", "");
-  if (error) throw new Error(error.message);
+  await apiFetch(`/api/records/${table}`, { method: "DELETE" });
 }
