@@ -16,6 +16,7 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Exclude login, all API routes (they return 401, not a redirect), and Next internals.
-  matcher: ["/((?!login|api|_next|favicon.ico).*)"],
+  // Exclude login, Google OAuth callback, all API routes (they return 401, not
+  // a redirect), and Next internals.
+  matcher: ["/((?!login|auth|api|_next|favicon.ico).*)"],
 };
