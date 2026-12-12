@@ -4,6 +4,10 @@
 	"name": "cchub",
 	"compatibility_date": "2025-04-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"vars": {
+		"NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_bm4-BbNAvI_YUjREBqRoEA_dadnq__N",
+		"NEXT_PUBLIC_SUPABASE_URL": "https://oonvfnzvyzocwpleufxl.supabase.co"
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
