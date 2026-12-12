@@ -1,9 +1,9 @@
-import { getProjects, getTasks } from "@/lib/db";
+"use client";
+import { getProjects } from "@/lib/db";
 import { formatCurrency, statusLabel, formatDate } from "@/lib/data";
-import type { Project, Task } from "@/lib/types";
+import type { Project } from "@/lib/types";
 import AddRecordForm from "@/components/AddRecordForm";
-
-export const instant = false;
+import { useState, useEffect } from "react";
 
 const projectFields = [
   { name: "name", label: "Name", required: true },
@@ -13,14 +13,27 @@ const projectFields = [
   { name: "end_date", label: "End Date", type: "date" },
 ];
 
-export default async function ProjectsPage() {
-  const [projects, tasks] = await Promise.all([getProjects(), getTasks()]);
-  const projectMap: Record<string, Project> = {};
-  projects.forEach((p) => (projectMap[p.id] = p));
+export default function ProjectsPage() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  const load = () =>
+    getProjects().then((p) => {
+      setProjects(p);
+      setLoaded(true);
+    });
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  if (!loaded) {
+    return <p className="text-sm text-gray-500 dark:text-gray-400">Loading projects…</p>;
+  }
+
   const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
   const totalSpent = projects.reduce((s, p) => s + p.spent, 0);
   const activeCount = projects.filter((p) => p.status === "active").length;
-  const completedCount = projects.filter((p) => p.status === "completed").length;
 
   return (
     <div className="space-y-6">
