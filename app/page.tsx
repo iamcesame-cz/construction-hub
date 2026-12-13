@@ -6,7 +6,21 @@ import KpiCard from "@/components/KpiCard";
 import ProjectCard from "@/components/ProjectCard";
 import FanGauge from "@/components/FanGauge";
 import CashFlowChart from "@/components/CashFlowChart";
+import AddRecordForm, { type FieldDef } from "@/components/AddRecordForm";
 import { useState, useEffect } from "react";
+
+const projectFields: FieldDef[] = [
+  { name: "name", label: "Name", required: true },
+  {
+    name: "status",
+    label: "Status",
+    type: "select",
+    options: { active: "Active", paused: "Paused", completed: "Completed", cancelled: "Cancelled" },
+  },
+  { name: "manager", label: "Manager" },
+  { name: "budget", label: "Budget", type: "number" },
+  { name: "end_date", label: "End Date", type: "date" },
+];
 
 export default function Dashboard() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -16,6 +30,7 @@ export default function Dashboard() {
   const [finances, setFinances] = useState<FinancialEntry[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [openProject, setOpenProject] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -138,8 +153,9 @@ export default function Dashboard() {
             </a>
           </nav>
           <button
+            onClick={() => setOpenProject(true)}
             className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity"
-            aria-label="New project"
+            aria-label="Add new project"
           >
             New Project
           </button>
@@ -436,6 +452,18 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Add Project form */}
+        <section className="mb-8">
+          <AddRecordForm
+            title="New Project"
+            idPrefix="PRJ"
+            table="projects"
+            fields={projectFields}
+            defaults={{ status: "active" }}
+            onAdded={() => setLoaded(false)}
+          />
         </section>
       </div>
     </main>
