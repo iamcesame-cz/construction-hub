@@ -67,7 +67,7 @@ export default function AddRecordForm({
       <button
         onClick={() => setOpen(true)}
         title={`Open the form to add a new ${title.toLowerCase()}`}
-        className="card-lift glass px-4 py-2 rounded-lg bg-gradient-to-br from-[#0b1f3a] to-[#1d4f8b]/80 text-white text-sm font-medium shadow-[0_6px_16px_-6px_rgba(11,31,58,0.3)] hover:shadow-[0_10px_20px_-6px_rgba(11,31,58,0.4)]"
+        className="card-lift px-4 py-2 rounded-lg bg-gradient-to-br from-[#0b1f3a] to-[#1d4f8b] text-white text-sm font-medium shadow-[0_6px_16px_-6px_rgba(11,31,58,0.5)] hover:shadow-[0_10px_20px_-6px_rgba(11,31,58,0.6)]"
       >
         + {title}
       </button>
