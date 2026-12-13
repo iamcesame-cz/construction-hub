@@ -13,7 +13,7 @@ export default function CashFlowChart({
   const H = 160;
 
   return (
-    <div className="card-lift rounded-2xl border border-slate-200/80 bg-white p-5" title="Cash flow by month">
+    <div className="card-lift glass rounded-2xl p-5" title="Cash flow by month">
       <div className="flex items-center justify-between mb-4">
         <p className="text-sm font-semibold text-slate-900">Cash flow</p>
         <div className="flex items-center gap-3 text-xs text-slate-500">

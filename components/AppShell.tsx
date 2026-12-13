@@ -77,7 +77,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200/80 flex flex-col transform transition-transform duration-200 ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white/75 backdrop-blur-xl border-r border-white/70 flex flex-col transform transition-transform duration-200 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -174,7 +174,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <header className="bg-white/70 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3 flex items-center gap-3 shrink-0">
+        <header className="bg-white/55 backdrop-blur-xl border-b border-white/60 px-4 sm:px-8 py-3 flex items-center gap-3 shrink-0">
           <button
             title="Toggle sidebar"
             className="lg:hidden p-1.5 rounded text-slate-500 hover:bg-slate-100"

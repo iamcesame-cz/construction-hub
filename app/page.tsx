@@ -196,7 +196,7 @@ export default function Dashboard() {
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Notifications
             </h2>
-            <div className="space-y-2">
+            <div className="glass rounded-2xl p-3 space-y-2">
               {alerts.map((a) => (
                 <div
                   key={a.id}
@@ -229,7 +229,7 @@ export default function Dashboard() {
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Low Stock
             </h2>
-            <div className="space-y-2">
+            <div className="glass rounded-2xl p-3 space-y-2">
               {lowStock.map((m) => (
                 <div
                   key={m.id}
@@ -266,6 +266,7 @@ export default function Dashboard() {
             Recent Transactions
           </h2>
           <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl divide-y divide-gray-100 dark:divide-gray-800">
+            <div className="glass rounded-2xl divide-y divide-slate-200/60">
             {recentFinance.map((fn) => (
               <div
                 key={fn.id}
@@ -314,6 +315,7 @@ export default function Dashboard() {
             Upcoming Tasks
           </h2>
           <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl divide-y divide-gray-100 dark:divide-gray-800">
+            <div className="glass rounded-2xl divide-y divide-slate-200/60">
             {recentTasks.map((t) => (
               <div
                 key={t.id}

@@ -14,7 +14,7 @@ export default function ProjectCard({ project }: { project: Project }) {
 
   return (
     <div
-      className="card-lift bg-white/95 dark:bg-gray-900 border border-slate-200/80 dark:border-gray-800 rounded-2xl p-4"
+      className="card-lift glass dark:bg-transparent dark:border-transparent rounded-2xl p-4"
       title={`${project.name} — ${statusLabel(project.status)} · ${project.manager}`}
     >
       <div className="flex items-start justify-between mb-3">

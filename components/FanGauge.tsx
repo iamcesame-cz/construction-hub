@@ -32,7 +32,7 @@ export default function FanGauge({
 
   return (
     <div
-      className="card-lift relative rounded-2xl border border-slate-200/80 bg-white p-5 text-center"
+      className="card-lift glass relative rounded-2xl p-5 text-center"
       title="Portfolio completion as a radial gauge"
     >
       <svg viewBox="0 0 200 110" className="mx-auto w-full max-w-[220px]">

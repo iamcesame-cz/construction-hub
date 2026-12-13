@@ -4,7 +4,7 @@ export type KpiVariant = "white" | "navy" | "amber" | "rose";
 
 const styles: Record<KpiVariant, string> = {
   white:
-    "bg-white/90 border-slate-200/80 text-slate-900 shadow-[0_1px_2px_rgba(11,31,58,0.06)] hover:border-slate-300",
+    "glass text-slate-900 hover:border-slate-300",
   navy: "bg-gradient-to-br from-[#0b1f3a] to-[#122b4e] border-[#0b1f3a] text-white shadow-[0_10px_30px_-10px_rgba(11,31,58,0.55)] hover:shadow-[0_16px_36px_-10px_rgba(11,31,58,0.65)]",
   amber:
     "bg-gradient-to-br from-amber-500 to-amber-600 border-amber-700/50 text-white shadow-[0_10px_30px_-10px_rgba(217,119,6,0.5)]",
