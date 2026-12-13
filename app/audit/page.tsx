@@ -169,8 +169,12 @@ export default function AuditPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Audit Report</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400">Generated {new Date(TODAY).toLocaleDateString("en-US")}</p>
+        <h1 className="text-2xl font-extrabold bg-gradient-to-r from-[#0b1f3a] via-[#1d4f8b] to-[#3b9de0] bg-clip-text text-transparent animate-fade-in-up">
+          Audit Report
+        </h1>
+        <p className="text-sm font-medium text-gray-500 animate-fade-in">
+          Generated {new Date(TODAY).toLocaleDateString("en-US")}
+        </p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
