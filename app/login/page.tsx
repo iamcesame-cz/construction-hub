@@ -1,5 +1,5 @@
 "use client";
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSupabase } from "@/lib/db";
 
@@ -86,6 +86,31 @@ function LoginForm() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+
+  // If redirected back to /login with an #access_token fragment from Google/Supabase,
+  // exchange it immediately without forcing the user to click again.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || !hash.includes("access_token")) return;
+    const fragment = new URLSearchParams(hash.startsWith("#") ? hash.slice(1) : hash);
+    const accessToken = fragment.get("access_token");
+    if (!accessToken) return;
+
+    setGoogleLoading(true);
+    fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ access_token: accessToken }),
+    })
+      .then(async (res) => {
+        if (res.ok) {
+          router.replace(next);
+        } else {
+          setGoogleLoading(false);
+        }
+      })
+      .catch(() => setGoogleLoading(false));
+  }, [next, router]);
 
   async function googleSignIn() {
     setGoogleLoading(true);
