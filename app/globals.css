@@ -7,6 +7,29 @@
   --primary-light: #122b4e;
   --accent: #3b9de0;
   --accent-soft: #e8f2fc;
+  --surface: #ffffff;
+ --surface-variant: #f8fafc;
+ --shadow: rgba(0, 0, 0, 0.05);
+ --shadow-sm: rgba(0, 0, 0, 0.03);
+ --shadow-md: rgba(0, 0, 0, 0.1);
+ --shadow-lg: rgba(0, 0, 0, 0.15);
+ --border: #e2e8f0;
+ --border-sm: #cbd5e1;
+ --radius-lg: 12px;
+ --radius-md: 8px;
+ --radius-sm: 4px;
+ --spacing-sm: 0.5rem;
+ --spacing-md: 1rem;
+ --spacing-lg: 1.5rem;
+ --radius-full: 9999px;
+ --transition-fast: 150ms;
+ --transition-normal: 300ms;
+ --transition-subtle: 250ms;
+ --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+ --ease-in: cubic-bezier(0.42, 0, 0.58, 1);
+ --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+ --font-sans: "Mulish", ui-sans-serif, system-ui, sans-serif;
+ --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @theme inline {
@@ -14,8 +37,20 @@
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-accent: var(--accent);
-  --font-sans: "Mulish", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-surface: var(--surface);
+  --color-surface-variant: var(--surface-variant);
+  --color-shadow: var(--shadow);
+  --color-shadow-sm: var(--shadow-sm);
+  --color-shadow-md: var(--shadow-md);
+  --color-shadow-lg: var(--shadow-lg);
+  --color-border: var(--border);
+  --color-border-sm: var(--border-sm);
+  --color-radius-lg: var(--radius-lg);
+  --color-radius-md: var(--radius-md);
+  --color-radius-sm: var(--radius-sm);
+  --color-spacing-sm: var(--spacing-sm);
+  --color-spacing-md: var(--spacing-md);
+  --color-radius-full: var(--radius-full);
 }
 
 /* The app is light-first (gradient body). Force dark: variant off unless a
@@ -59,6 +94,7 @@ body {
   background: #cbd5e1;
   border-radius: 8px;
   border: 3px solid #f6f8fc;
+  transition: background 0.2s;
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
@@ -81,12 +117,12 @@ body {
 }
 @keyframes grow-bar {
   from { width: 0; }
-}
-
+  }
+115
 .animate-fade-in-up { animation: fade-in-up 0.4s ease-out both; }
 .animate-fade-in    { animation: fade-in 0.5s ease-out both; }
 .animate-pulse-soft { animation: pulse-soft 2.4s ease-in-out infinite; }
-
+119
 .stagger > * { animation: fade-in-up 0.45s ease-out both; }
 .stagger > *:nth-child(1) { animation-delay: 0.02s; }
 .stagger > *:nth-child(2) { animation-delay: 0.06s; }
@@ -94,24 +130,24 @@ body {
 .stagger > *:nth-child(4) { animation-delay: 0.14s; }
 .stagger > *:nth-child(5) { animation-delay: 0.18s; }
 .stagger > *:nth-child(6) { animation-delay: 0.22s; }
-
+122
 /* Card hover lift */
 .card-lift {
   transition: transform 0.22s cubic-bezier(0.22,1,0.36,1),
               box-shadow 0.22s cubic-bezier(0.22,1,0.36,1),
-              border-color 0.22s ease;
+  border-color 0.22s ease;
   will-change: transform;
 }
 .card-lift:hover {
   transform: translateY(-3px);
   box-shadow: 0 14px 28px -10px rgba(11,31,58,0.18);
 }
-
+130
 /* Animated progress bar fill */
 .bar-anim {
   animation: grow-bar 0.8s cubic-bezier(0.22,1,0.36,1) both;
 }
-
+134
 /* Shimmer skeleton for loading */
 .shimmer {
   background: linear-gradient(90deg, #eef2f8 25%, #f8fafc 50%, #eef2f8 75%);

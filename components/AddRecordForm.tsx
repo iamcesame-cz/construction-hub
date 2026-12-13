@@ -60,21 +60,21 @@ export default function AddRecordForm({
   }
 
   const inputCls =
-    "px-3 py-2 rounded-xl border border-slate-200 bg-white text-[#0f172a] text-sm focus:outline-none focus:ring-2 focus:ring-[#3b9de0]/40 focus:border-[#3b9de0] transition-colors";
+    "px-3 py-2 rounded-xl border border-slate-200/60 bg-white/80 text-[#0f172a] text-sm focus:outline-none focus:ring-2 focus:ring-[#3b9de0]/40 focus:border-[#3b9de0] transition-colors";
 
   if (!open)
     return (
       <button
         onClick={() => setOpen(true)}
         title={`Open the form to add a new ${title.toLowerCase()}`}
-        className="card-lift px-4 py-2 rounded-lg bg-gradient-to-br from-[#0b1f3a] to-[#1d4f8b] text-white text-sm font-medium shadow-[0_6px_16px_-6px_rgba(11,31,58,0.5)] hover:shadow-[0_10px_20px_-6px_rgba(11,31,58,0.6)]"
+        className="card-lift glass px-4 py-2 rounded-lg bg-gradient-to-br from-[#0b1f3a] to-[#1d4f8b]/80 text-white text-sm font-medium shadow-[0_6px_16px_-6px_rgba(11,31,58,0.3)] hover:shadow-[0_10px_20px_-6px_rgba(11,31,58,0.4)]"
       >
         + {title}
       </button>
     );
 
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-5">
+    <div className="glass rounded-2xl p-5">
       <form onSubmit={submit} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {fields.map((f) => (
@@ -114,7 +114,7 @@ export default function AddRecordForm({
               type="submit"
               title="Save the new record"
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-gradient-to-br from-[#0b1f3a] to-[#1d4f8b] text-white text-sm font-medium hover:shadow-[0_8px_18px_-6px_rgba(11,31,58,0.6)] transition-shadow disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-gradient-to-br from-[#0b1f3a]/90 to-[#1d4f8b]/90 text-white text-sm font-medium hover:shadow-[0_8px_18px_-6px_rgba(11,31,58,0.5)] transition-shadow disabled:opacity-50"
             >
               {saving ? "Saving…" : "Save"}
             </button>
@@ -122,7 +122,7 @@ export default function AddRecordForm({
               type="button"
               title="Cancel and close the form"
               onClick={() => setOpen(false)}
-              className="px-4 py-2 rounded-xl border border-slate-200 text-sm text-gray-600 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+              className="px-4 py-2 rounded-xl border border-slate-200/60 text-sm text-gray-600 hover:bg-slate-50/30 hover:border-slate-300/50 transition-colors"
             >
               Cancel
             </button>
