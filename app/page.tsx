@@ -265,8 +265,7 @@ export default function Dashboard() {
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Recent Transactions
           </h2>
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl divide-y divide-gray-100 dark:divide-gray-800">
-            <div className="glass rounded-2xl divide-y divide-slate-200/60">
+          <div className="glass rounded-2xl divide-y divide-slate-200/60">
             {recentFinance.map((fn) => (
               <div
                 key={fn.id}
@@ -314,8 +313,7 @@ export default function Dashboard() {
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Upcoming Tasks
           </h2>
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl divide-y divide-gray-100 dark:divide-gray-800">
-            <div className="glass rounded-2xl divide-y divide-slate-200/60">
+          <div className="glass rounded-2xl divide-y divide-slate-200/60">
             {recentTasks.map((t) => (
               <div
                 key={t.id}
