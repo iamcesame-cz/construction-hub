@@ -3,6 +3,80 @@ import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSupabase } from "@/lib/db";
 
+const iconCls = "absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400";
+const MailIcon = () => (
+  <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+  </svg>
+);
+const LockIcon = ({ small }: { small?: boolean }) => (
+  <svg className={small ? "mt-0.5 h-3.5 w-3.5 shrink-0 text-white/35" : iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </svg>
+);
+const LogInIcon = () => (
+  <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><polyline points="10 17 15 12 10 7" /><line x1="15" x2="3" y1="12" y2="12" />
+  </svg>
+);
+const CheckIcon = () => (
+  <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+);
+
+// Split-screen auth layout ported from the Base44 Construction Control Hub
+// export: navy brand panel on the left, sign-in form on the right.
+const FEATURES = [
+  "Project monitoring, procurement and finance in one record",
+  "Requests routed through a controlled approval trail",
+  "Independent internal audit with tamper-evident logging",
+];
+
+function GoogleIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+    </svg>
+  );
+}
+
+function BrandMark({ inverted }: { inverted?: boolean }) {
+  return (
+    <svg viewBox="0 0 40 40" className="h-12 w-12 shrink-0" aria-hidden="true">
+      <rect width="40" height="40" rx="11" fill={inverted ? "rgba(255,255,255,0.09)" : "#0b1f3a"} />
+      {inverted ? (
+        <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="10.25" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.2" />
+      ) : null}
+      <path d="M10 14.9 20 9l10 5.9" fill="none" stroke="#3b9de0" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="11.6" y="18" width="4.7" height="12.5" rx="1.4" fill="#ffffff" opacity="0.55" />
+      <rect x="17.65" y="15.4" width="4.7" height="15.1" rx="1.4" fill="#ffffff" />
+      <rect x="23.7" y="20.6" width="4.7" height="9.9" rx="1.4" fill="#ffffff" opacity="0.55" />
+    </svg>
+  );
+}
+
+function BrandLockup({ inverted, showTagline = true }: { inverted?: boolean; showTagline?: boolean }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <BrandMark inverted={inverted} />
+      <div className="min-w-0 leading-tight">
+        <p className={`truncate text-[18px] font-bold tracking-[-0.02em] ${inverted ? "text-white" : "text-slate-900"}`}>
+          Construction Control Hub
+        </p>
+        {showTagline ? (
+          <p className={`mt-1 text-[9.5px] font-semibold uppercase tracking-[0.24em] ${inverted ? "text-white/45" : "text-slate-400"}`}>
+            Internal operations platform
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -24,10 +98,8 @@ function LoginForm() {
         },
       });
       if (error) throw error;
-      // On success Supabase redirects the browser to Google, then back to
-      // /auth/callback which sets the session cookie.
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Google sign-in failed");
+      setError(err instanceof Error ? err.message : "Unable to sign in with Google");
       setGoogleLoading(false);
     }
   }
@@ -44,124 +116,179 @@ function LoginForm() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Login failed");
+        throw new Error(data.error || "Invalid email or password");
       }
       router.replace(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error ? err.message : "Invalid email or password");
       setSaving(false);
     }
   }
 
   const inputCls =
-    "w-full px-4 py-3 rounded-xl border border-white/20 bg-white/80 backdrop-blur text-[#0f172a] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9696e9] focus:border-transparent transition-all duration-300";
-  const labelCls = "text-xs text-slate-600 font-medium tracking-wide uppercase";
+    "h-12 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3b9de0]/40 focus:border-[#3b9de0] transition-colors";
 
   return (
-    <div className="min-h-screen relative overflow-hidden flex items-center justify-center bg-[#f6f7fb] p-4">
-      {/* Animated gradient blobs (CSS-only, no JS) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
+    <div className="grid min-h-dvh bg-white text-slate-900 lg:grid-cols-[1.05fr_1fr]">
+      {/* Navy brand panel */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#0b1f3a] px-12 py-11 lg:flex xl:px-16 xl:py-14">
+        <div className="pointer-events-none absolute inset-0 opacity-70" aria-hidden="true">
+          <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M32 0H0v32" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+          </svg>
+        </div>
         <div
-          className="absolute -top-40 -left-40 h-[480px] w-[480px] rounded-full blur-3xl opacity-60 motion-safe:animate-[float1_16s_ease-in-out_infinite]"
-          style={{ background: "radial-gradient(circle at 30% 30%, #9696e9, transparent 65%)" }}
+          className="pointer-events-none absolute -left-24 top-1/3 h-[420px] w-[420px] rounded-full opacity-40 blur-3xl"
+          style={{ background: "radial-gradient(circle, rgba(59,157,224,0.35), transparent 70%)" }}
+          aria-hidden="true"
         />
-        <div
-          className="absolute -bottom-48 -right-32 h-[520px] w-[520px] rounded-full blur-3xl opacity-50 motion-safe:animate-[float2_20s_ease-in-out_infinite]"
-          style={{ background: "radial-gradient(circle at 70% 70%, #00004d, transparent 65%)" }}
-        />
-        <div
-          className="absolute top-1/3 right-1/4 h-64 w-64 rounded-full blur-3xl opacity-30 motion-safe:animate-[float1_12s_ease-in-out_infinite-reverse]"
-          style={{ background: "radial-gradient(circle at 50% 50%, #c7c7f5, transparent 65%)" }}
-        />
-      </div>
 
-      <style>{`
-        @keyframes float1 { 0%,100% { transform: translate(0,0) } 50% { transform: translate(60px,-40px) } }
-        @keyframes float2 { 0%,100% { transform: translate(0,0) } 50% { transform: translate(-50px,40px) } }
-        @keyframes riseIn { from { opacity:0; transform: translateY(14px) } to { opacity:1; transform: translateY(0) } }
-      `}</style>
-
-      {/* Glass card */}
-      <div className="motion-safe:animate-[riseIn_.7s_ease_both] relative w-full max-w-sm rounded-3xl border border-white/60 bg-white/75 backdrop-blur-xl shadow-[0_24px_60px_-20px_rgba(0,0,77,0.35)] p-8 space-y-6">
-        {/* Logo mark */}
-        <div className="flex flex-col items-center space-y-2">
-          <div className="h-12 w-12 rounded-2xl bg-[#00004d] flex items-center justify-center shadow-lg shadow-[#00004d]/25 motion-safe:animate-pulse">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M3 21h18M5 21V8l7-5 7 5v13" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M9 21v-6h6v6" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <h1 className="text-lg font-bold text-[#00004d] tracking-tight">Construction Control Hub</h1>
-          <p className="text-xs text-slate-500">Sign in to continue</p>
+        <div className="relative">
+          <BrandLockup inverted />
         </div>
 
-        <div className="space-y-4">
-          {/* Google OAuth (Supabase) */}
-          <button
-            type="button"
-            onClick={googleSignIn}
-            disabled={googleLoading}
-            className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700 shadow-sm hover:shadow-md hover:-translate-y-px active:translate-y-0 transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
-              <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z" />
-              <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.3v3.1A12 12 0 0 0 12 24z" />
-              <path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.8V6.5H1.3a12 12 0 0 0 0 11l4.1-3.1z" />
-              <path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l2.7-2.6A11.9 11.9 0 0 0 12 0 12 12 0 0 0 1.3 6.5l4.1 3.1C6.3 6.8 8.9 4.7 12 4.7z" />
-            </svg>
-            {googleLoading ? "Redirecting to Google…" : "Continue with Google"}
-          </button>
-
-          <div className="flex items-center gap-3 text-[11px] uppercase tracking-widest text-slate-400">
-            <span className="flex-1 h-px bg-slate-200" />
-            or with email
-            <span className="flex-1 h-px bg-slate-200" />
-          </div>
-
-          <form onSubmit={submit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="email" className={labelCls}>Email</label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={inputCls}
-                required
-                autoComplete="email"
-                placeholder="you@company.com"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="password" className={labelCls}>Password</label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={inputCls}
-                required
-                autoComplete="current-password"
-                placeholder="••••••••"
-              />
-            </div>
-            {error && (
-              <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</p>
-            )}
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full px-4 py-3 rounded-xl bg-[#00004d] text-white text-sm font-medium shadow-lg shadow-[#00004d]/25 hover:bg-[#000066] hover:-translate-y-px active:translate-y-0 transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none"
-            >
-              {saving ? "Signing in…" : "Sign in"}
-            </button>
-          </form>
+        <div className="relative max-w-lg">
+          <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.03em] text-white xl:text-[38px]">
+            One controlled workspace for construction operations.
+          </h2>
+          <p className="mt-4 text-[14.5px] leading-relaxed text-white/55 xl:text-[15px]">
+            Replace scattered chat threads and manual logs with structured project records, routed approvals,
+            monitored budgets, and an independent internal audit trail.
+          </p>
+          <ul className="mt-8 space-y-3.5">
+            {FEATURES.map((feature) => (
+              <li key={feature} className="flex items-start gap-3 text-[13.5px] leading-relaxed text-white/75">
+                <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/10">
+                  <CheckIcon />
+                </span>
+                {feature}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <p className="text-center text-[11px] text-slate-400">
-          Authorized team members only · Sessions expire after 7 days
-        </p>
-      </div>
+        <div className="relative flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+          <LockIcon small />
+          <p className="text-[11.5px] leading-relaxed text-white/40">
+            Authorised personnel only. Access is role-based and enforced by the database. Every critical action is
+            recorded in the audit trail.
+          </p>
+        </div>
+      </aside>
+
+      {/* Form panel */}
+      <main className="flex min-h-dvh flex-col bg-white">
+        <div className="border-b border-slate-100 px-5 py-3.5 lg:hidden">
+          <BrandLockup showTagline={false} />
+        </div>
+
+        <div className="flex flex-1 items-center justify-center px-5 py-9 sm:px-8 sm:py-12">
+          <div className="w-full max-w-[400px]">
+            <div className="mb-6 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                <LogInIcon />
+                Secure access
+              </span>
+              <span className="inline-flex items-center rounded-full bg-[#e8f2fc] px-2.5 py-1 text-[11px] font-semibold text-[#1d7ec2]">
+                Role-based workspace
+              </span>
+            </div>
+
+            <h1 className="text-[26px] font-bold tracking-[-0.03em] text-slate-900 sm:text-[30px]">Welcome back</h1>
+            <p className="mt-2 text-sm leading-relaxed text-slate-500">Log in to your account</p>
+
+            <div className="mt-7">
+              {error && (
+                <div role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={googleSignIn}
+                disabled={googleLoading}
+                className="mb-6 flex h-12 w-full items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+              >
+                <GoogleIcon />
+                <span className="ml-2">{googleLoading ? "Redirecting to Google…" : "Continue with Google"}</span>
+              </button>
+
+              <div className="relative mb-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-200" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-white px-3 text-slate-400">or</span>
+                </div>
+              </div>
+
+              <form onSubmit={submit} className="space-y-4">
+                <div className="space-y-2">
+                  <label htmlFor="login-email" className="text-sm font-medium text-slate-900">
+                    Email
+                  </label>
+                  <div className="relative">
+                    <MailIcon />
+                    <input
+                      id="login-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={inputCls}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="login-password" className="text-sm font-medium text-slate-900">
+                      Password
+                    </label>
+                    <span className="text-xs text-[#1d7ec2] hover:underline cursor-pointer">Forgot password?</span>
+                  </div>
+                  <div className="relative">
+                    <LockIcon />
+                    <input
+                      id="login-password"
+                      type="password"
+                      autoComplete="current-password"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className={inputCls}
+                      required
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="flex h-12 w-full items-center justify-center rounded-lg bg-[#0b1f3a] text-sm font-medium text-white shadow-sm hover:bg-[#122b4e] disabled:opacity-50 disabled:pointer-events-none transition-colors"
+                >
+                  {saving ? "Logging in..." : "Log in"}
+                </button>
+              </form>
+
+              <p className="mt-6 text-center text-sm text-slate-500">
+                Don&apos;t have an account?{" "}
+                <span className="font-medium text-[#1d7ec2] hover:underline cursor-pointer">Create one</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-slate-100 px-5 py-4 text-center text-xs text-slate-400">
+          Authorised team members only · Sessions expire after 7 days
+        </div>
+      </main>
     </div>
   );
 }
