@@ -4,6 +4,8 @@ import { formatCurrency, formatDate } from "@/lib/data";
 import type { Project, FinancialEntry, Material, Alert, Task } from "@/lib/types";
 import KpiCard from "@/components/KpiCard";
 import ProjectCard from "@/components/ProjectCard";
+import FanGauge from "@/components/FanGauge";
+import CashFlowChart from "@/components/CashFlowChart";
 import { useState, useEffect } from "react";
 
 export default function Dashboard() {
@@ -69,6 +71,29 @@ export default function Dashboard() {
     .sort((a, b) => a.due_date.localeCompare(b.due_date))
     .slice(0, 5);
 
+  const cashFlowMonths = (() => {
+    const map: Record<string, { income: number; expense: number }> = {};
+    for (const f of finances) {
+      const key = f.date.slice(0, 7);
+      if (!map[key]) map[key] = { income: 0, expense: 0 };
+      if (f.type === "income") map[key].income += f.amount;
+      else map[key].expense += f.amount;
+    }
+    const keys = Object.keys(map).sort();
+    if (keys.length === 0) {
+      return ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"].map((m) => ({
+        label: m,
+        income: 0,
+        expense: 0,
+      }));
+    }
+    return keys.slice(-6).map((k) => {
+      const [, m] = k.split("-");
+      const name = new Date(2000, Number(m) - 1, 1).toLocaleString("en-US", { month: "short" });
+      return { label: name, income: map[k].income, expense: map[k].expense };
+    });
+  })();
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* KPI Cards */}
@@ -132,6 +157,14 @@ export default function Dashboard() {
           variant="white"
           description="Tasks flagged urgent and not yet done"
         />
+      </div>
+
+      {/* Visualization Row: Cash flow + Fan Gauge */}
+      <div className="stagger grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2">
+          <CashFlowChart months={cashFlowMonths} />
+        </div>
+        <FanGauge value={avgProgress} target={100} label="Portfolio Completion" sub="All projects" />
       </div>
 
       {/* Rows */}
