@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 import KpiCard from "@/components/KpiCard";
 
 type Severity = "critical" | "warning" | "positive" | "info";
-type FindingStatus = "open" | "in_progress" | "resolved";
+type FindingStatus = "in_audit" | "in_complete_2" | "in_complete_3" | "certified";
 interface Finding {
   id: string;
   severity: Severity;
@@ -27,13 +27,63 @@ const severityStyle: Record<Severity, string> = {
 };
 
 const STATUS_CHOICES: Record<FindingStatus, string> = {
-  open: "Open",
-  in_progress: "In progress",
-  resolved: "Resolved",
+  in_audit: "In Audit",
+  in_complete_2: "In Complete (2nd review)",
+  in_complete_3: "In Complete (3rd review)",
+  certified: "Certified",
+};
+
+const STATUS_COLORS: Record<FindingStatus, string> = {
+  in_audit: "#3b9de0",
+  in_complete_2: "#f59e0b",
+  in_complete_3: "#8b5cf6",
+  certified: "#10b981",
 };
 
 // shortcut: fixed as-of date keeps the page static; upgrade to a server API route when data goes live
 const TODAY = "2025-11-28";
+
+const STATUS_ORDER: FindingStatus[] = ["in_audit", "in_complete_2", "in_complete_3", "certified"];
+
+function StatusPie({ counts, size = 132, stroke = 16 }: { counts: Record<FindingStatus, number>; size?: number; stroke?: number }) {
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const total = STATUS_ORDER.reduce((s, k) => s + (counts[k] ?? 0), 0);
+  let acc = 0;
+  const segments = STATUS_ORDER.map((k) => {
+    const n = counts[k] ?? 0;
+    const frac = total ? n / total : 0;
+    const seg = { key: k, color: STATUS_COLORS[k], dash: `${circ * frac} ${circ}`, offset: -circ * acc };
+    acc += frac;
+    return seg;
+  });
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth={stroke} />
+        {segments.map((s) =>
+          s.dash !== "0" ? (
+            <circle
+              key={s.key}
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              fill="none"
+              stroke={s.color}
+              strokeWidth={stroke}
+              strokeDasharray={s.dash}
+              strokeDashoffset={s.offset}
+            />
+          ) : null
+        )}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-2xl font-bold text-gray-900">{total}</span>
+        <span className="text-[10px] uppercase tracking-wide text-gray-400">total</span>
+      </div>
+    </div>
+  );
+}
 
 function Donut({ value, size = 132, stroke = 16 }: { value: number; size?: number; stroke?: number }) {
   const clamped = Math.min(Math.max(value, 0), 100);
@@ -57,7 +107,7 @@ function Donut({ value, size = 132, stroke = 16 }: { value: number; size?: numbe
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-bold text-gray-900 dark:text-white">{Math.round(clamped)}%</span>
+        <span className="text-2xl font-bold text-gray-900">{Math.round(clamped)}%</span>
         <span className="text-[10px] uppercase tracking-wide text-gray-400">avg progress</span>
       </div>
     </div>
@@ -75,6 +125,7 @@ export default function AuditPage() {
   const [obsMsg, setObsMsg] = useState("");
   const [obsEvidence, setObsEvidence] = useState("");
   const [obsRec, setObsRec] = useState("");
+  const [obsSeverity, setObsSeverity] = useState<Severity>("info");
 
   useEffect(() => {
     Promise.all([getProjects(), getTasks(), getMaterials(), getAlerts()]).then(
@@ -100,41 +151,41 @@ export default function AuditPage() {
     const ratio = p.budget > 0 ? p.spent / p.budget : 0;
     if (p.status === "active") {
       if (ratio > 0.95) {
-        findings.push({ id: `f-${p.id}-budget`, severity: "critical", category: "Budget", message: `${p.name}: ${Math.round(ratio * 100)}% of budget consumed at ${p.progress}% progress`, ref: p.id, evidence: `${formatCurrency(p.spent)} of ${formatCurrency(p.budget)} spent (${Math.round(ratio * 100)}%) at ${p.progress}% completion`, recommendation: "Re-baseline the budget and review the cost drivers before the next payment.", status: "open" });
+        findings.push({ id: `f-${p.id}-budget`, severity: "critical", category: "Budget", message: `${p.name}: ${Math.round(ratio * 100)}% of budget consumed at ${p.progress}% progress`, ref: p.id, evidence: `${formatCurrency(p.spent)} of ${formatCurrency(p.budget)} spent (${Math.round(ratio * 100)}%) at ${p.progress}% completion`, recommendation: "Re-baseline the budget and review the cost drivers before the next payment.", status: "in_audit" });
       } else if (ratio > 0.8) {
-        findings.push({ id: `f-${p.id}-budget`, severity: "warning", category: "Budget", message: `${p.name}: ${Math.round(ratio * 100)}% of budget consumed at ${p.progress}% progress`, ref: p.id, evidence: `${formatCurrency(p.spent)} of ${formatCurrency(p.budget)} spent (${Math.round(ratio * 100)}%) at ${p.progress}% completion`, recommendation: "Tighten cost tracking; spend is running close to the progress rate.", status: "open" });
+        findings.push({ id: `f-${p.id}-budget`, severity: "warning", category: "Budget", message: `${p.name}: ${Math.round(ratio * 100)}% of budget consumed at ${p.progress}% progress`, ref: p.id, evidence: `${formatCurrency(p.spent)} of ${formatCurrency(p.budget)} spent (${Math.round(ratio * 100)}%) at ${p.progress}% completion`, recommendation: "Tighten cost tracking; spend is running close to the progress rate.", status: "in_audit" });
       } else if (ratio <= 0.7 && p.progress > 0) {
-        findings.push({ id: `f-${p.id}-budget`, severity: "positive", category: "Budget", message: `${p.name}: on budget — ${Math.round(ratio * 100)}% consumed at ${p.progress}% progress`, ref: p.id, evidence: `${formatCurrency(p.spent)} of ${formatCurrency(p.budget)} spent (${Math.round(ratio * 100)}%) at ${p.progress}% completion`, recommendation: "No action — continue at the current pace.", status: "open" });
+        findings.push({ id: `f-${p.id}-budget`, severity: "positive", category: "Budget", message: `${p.name}: on budget — ${Math.round(ratio * 100)}% consumed at ${p.progress}% progress`, ref: p.id, evidence: `${formatCurrency(p.spent)} of ${formatCurrency(p.budget)} spent (${Math.round(ratio * 100)}%) at ${p.progress}% completion`, recommendation: "No action — continue at the current pace.", status: "in_audit" });
       }
     }
     if (p.status === "completed") {
-      findings.push({ id: `f-${p.id}-done`, severity: "positive", category: "Delivery", message: `${p.name} completed — ${formatCurrency(p.spent)} of ${formatCurrency(p.budget)}`, ref: p.id, evidence: `Status is Completed at 100% progress; final spend ${formatCurrency(p.spent)} vs ${formatCurrency(p.budget)} budget`, recommendation: "Close out: confirm final invoice and file the as-built records.", status: "open" });
+      findings.push({ id: `f-${p.id}-done`, severity: "positive", category: "Delivery", message: `${p.name} completed — ${formatCurrency(p.spent)} of ${formatCurrency(p.budget)}`, ref: p.id, evidence: `Status is Completed at 100% progress; final spend ${formatCurrency(p.spent)} vs ${formatCurrency(p.budget)} budget`, recommendation: "Close out: confirm final invoice and file the as-built records.", status: "in_audit" });
     }
   }
 
   // Inventory checks
   for (const m of materials) {
     if (m.quantity === 0) {
-      findings.push({ id: `f-${m.id}-stock`, severity: "critical", category: "Inventory", message: `${m.name}: out of stock (required min ${m.min_stock} ${m.unit})`, ref: m.id, evidence: `On hand 0 ${m.unit} vs minimum ${m.min_stock} ${m.unit} (${m.warehouse})`, recommendation: "Expedite a restock order from " + (m.supplier || "a supplier") + " now.", status: "open" });
+      findings.push({ id: `f-${m.id}-stock`, severity: "critical", category: "Inventory", message: `${m.name}: out of stock (required min ${m.min_stock} ${m.unit})`, ref: m.id, evidence: `On hand 0 ${m.unit} vs minimum ${m.min_stock} ${m.unit} (${m.warehouse})`, recommendation: "Expedite a restock order from " + (m.supplier || "a supplier") + " now.", status: "in_audit" });
     } else if (m.quantity < m.min_stock) {
-      findings.push({ id: `f-${m.id}-stock`, severity: "warning", category: "Inventory", message: `${m.name}: below minimum stock (${m.quantity}/${m.min_stock} ${m.unit})`, ref: m.id, evidence: `On hand ${m.quantity} ${m.unit} vs minimum ${m.min_stock} ${m.unit} (${m.warehouse})`, recommendation: "Reorder to restore the buffer before it reaches zero.", status: "open" });
+      findings.push({ id: `f-${m.id}-stock`, severity: "warning", category: "Inventory", message: `${m.name}: below minimum stock (${m.quantity}/${m.min_stock} ${m.unit})`, ref: m.id, evidence: `On hand ${m.quantity} ${m.unit} vs minimum ${m.min_stock} ${m.unit} (${m.warehouse})`, recommendation: "Reorder to restore the buffer before it reaches zero.", status: "in_audit" });
     } else if (m.quantity >= m.min_stock * 1.5) {
-      findings.push({ id: `f-${m.id}-stock`, severity: "positive", category: "Inventory", message: `${m.name}: stock healthy (${m.quantity}/${m.min_stock} ${m.unit})`, ref: m.id, evidence: `On hand ${m.quantity} ${m.unit}, ${Math.round((m.quantity / m.min_stock) * 100)}% of the ${m.min_stock} ${m.unit} minimum`, recommendation: "No restock needed.", status: "open" });
+      findings.push({ id: `f-${m.id}-stock`, severity: "positive", category: "Inventory", message: `${m.name}: stock healthy (${m.quantity}/${m.min_stock} ${m.unit})`, ref: m.id, evidence: `On hand ${m.quantity} ${m.unit}, ${Math.round((m.quantity / m.min_stock) * 100)}% of the ${m.min_stock} ${m.unit} minimum`, recommendation: "No restock needed.", status: "in_audit" });
     }
   }
 
   // Schedule checks
   for (const t of tasks) {
     if (t.due_date < today && t.status !== "done") {
-      findings.push({ id: `f-${t.id}-due`, severity: t.priority === "urgent" ? "critical" : "warning", category: "Schedule", message: `${t.title} overdue since ${t.due_date} (${statusLabel(t.status)}, priority ${t.priority})`, ref: t.id, evidence: `Due ${t.due_date}, now ${statusLabel(t.status)}, priority ${t.priority}${t.assignee ? `, assigned to ${t.assignee}` : ", unassigned"}`, recommendation: "Re-prioritize the task or extend the due date and reassign if unowned.", status: "open" });
+      findings.push({ id: `f-${t.id}-due`, severity: t.priority === "urgent" ? "critical" : "warning", category: "Schedule", message: `${t.title} overdue since ${t.due_date} (${statusLabel(t.status)}, priority ${t.priority})`, ref: t.id, evidence: `Due ${t.due_date}, now ${statusLabel(t.status)}, priority ${t.priority}${t.assignee ? `, assigned to ${t.assignee}` : ", unassigned"}`, recommendation: "Re-prioritize the task or extend the due date and reassign if unowned.", status: "in_audit" });
     } else if (t.assignee === "" && t.priority === "urgent") {
-      findings.push({ id: `f-${t.id}-assign`, severity: "warning", category: "Staffing", message: `Urgent task "${t.title}" has no assignee`, ref: t.id, evidence: `Priority ${t.priority}, due ${t.due_date}, but the assignee field is empty`, recommendation: "Assign a responsible worker before the due date.", status: "open" });
+      findings.push({ id: `f-${t.id}-assign`, severity: "warning", category: "Staffing", message: `Urgent task "${t.title}" has no assignee`, ref: t.id, evidence: `Priority ${t.priority}, due ${t.due_date}, but the assignee field is empty`, recommendation: "Assign a responsible worker before the due date.", status: "in_audit" });
     }
   }
 
   // Unread alerts
   for (const a of alerts.filter((a) => !a.read)) {
-    findings.push({ id: `f-${a.id}-alert`, severity: a.type === "danger" ? "critical" : "warning", category: "Alerts", message: a.message.replace(/^[^a-zA-Z0-9]+/, ""), ref: a.id, evidence: a.message + (a.project_id ? ` (project ${a.project_id})` : ""), recommendation: "Review the alert and log the corrective action.", status: "open" });
+    findings.push({ id: `f-${a.id}-alert`, severity: a.type === "danger" ? "critical" : "warning", category: "Alerts", message: a.message.replace(/^[^a-zA-Z0-9]+/, ""), ref: a.id, evidence: a.message + (a.project_id ? ` (project ${a.project_id})` : ""), recommendation: "Review the alert and log the corrective action.", status: "in_audit" });
   }
 
   const all = [...findings, ...observations];
@@ -142,6 +193,10 @@ export default function AuditPage() {
   const order: Record<Severity, number> = { critical: 0, warning: 1, positive: 2, info: 3 };
   const sorted = [...all].sort((a, b) => order[a.severity] - order[b.severity]);
 
+  const statusCounts = STATUS_ORDER.reduce(
+    (acc, k) => ({ ...acc, [k]: all.filter((f) => statusOf(f) === k).length }),
+    {} as Record<FindingStatus, number>
+  );
   const count = (s: Severity) => all.filter((f) => f.severity === s).length;
   const critical = count("critical");
   const warning = count("warning");
@@ -159,11 +214,12 @@ export default function AuditPage() {
     if (!obsMsg.trim()) return;
     setObservations((o) => [
       ...o,
-      { id: `obs-${Date.now()}`, severity: "info", category: "Observation", message: obsMsg.trim(), ref: "manual", evidence: obsEvidence.trim() || "—", recommendation: obsRec.trim() || "—", status: "open" },
+      { id: `obs-${Date.now()}`, severity: obsSeverity, category: "Observation", message: obsMsg.trim(), ref: "manual", evidence: obsEvidence.trim() || "—", recommendation: obsRec.trim() || "—", status: "in_audit" },
     ]);
     setObsMsg("");
     setObsEvidence("");
     setObsRec("");
+    setObsSeverity("info");
   }
 
   return (
@@ -194,15 +250,16 @@ export default function AuditPage() {
             <p>{activeProjects.length} active project{activeProjects.length === 1 ? "" : "s"} averaging {avgProgress}% completion across the portfolio.</p>
           </div>
         </div>
-        <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5">
-          <p className="font-semibold text-gray-900 dark:text-white mb-3">Findings mix</p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            {(["critical", "warning", "positive", "info"] as Severity[]).map((s) => (
-              <span key={s} className="inline-flex items-center gap-2">
-                <span className={`w-3 h-3 rounded-full ${severityStyle[s]}`} />
-                <span className="capitalize text-gray-600 dark:text-gray-400">{s}</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{count(s)}</span>
-              </span>
+        <div className="bg-white border border-gray-200 rounded-2xl p-5 flex items-center gap-5">
+          <StatusPie counts={statusCounts} />
+          <div className="text-sm text-gray-600 space-y-2">
+            <p className="font-semibold text-gray-900">Status distribution</p>
+            {STATUS_ORDER.map((k) => (
+              <div key={k} className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full" style={{ background: STATUS_COLORS[k] }} />
+                <span className="flex-1">{STATUS_CHOICES[k]}</span>
+                <span className="font-semibold text-gray-900">{statusCounts[k] ?? 0}</span>
+              </div>
             ))}
           </div>
         </div>
@@ -238,7 +295,8 @@ export default function AuditPage() {
                     <select
                       value={statusOf(f)}
                       onChange={(e) => setStatuses((s) => ({ ...s, [f.id]: e.target.value as FindingStatus }))}
-                      className="px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-[#9696e9]"
+                      title="Set the review stage of this finding"
+                      className="px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-[#3b9de0]"
                     >
                       {Object.entries(STATUS_CHOICES).map(([v, l]) => (
                         <option key={v} value={v}>
@@ -289,15 +347,23 @@ export default function AuditPage() {
         {/* Add observation */}
         <form onSubmit={addObservation} className="px-5 py-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/40">
           <p className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Add observation</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <select value={obsSeverity} onChange={(e) => setObsSeverity(e.target.value as Severity)}
+              title="Severity of this observation — use Positive for controls that are holding well"
+              className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#3b9de0]">
+              {(["info", "warning", "critical", "positive"] as Severity[]).map((s) => (
+                <option key={s} value={s} className="capitalize">{s === "positive" ? "Positive" : s}</option>
+              ))}
+            </select>
             <input value={obsMsg} onChange={(e) => setObsMsg(e.target.value)} placeholder="Finding / observation" required
-              className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#9696e9]" />
+              className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#3b9de0] md:col-span-1" />
             <input value={obsEvidence} onChange={(e) => setObsEvidence(e.target.value)} placeholder="Evidence (optional)"
               className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#9696e9]" />
             <input value={obsRec} onChange={(e) => setObsRec(e.target.value)} placeholder="Recommendation (optional)"
               className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#9696e9]" />
           </div>
-          <button type="submit" className="mt-3 px-4 py-2 rounded-lg bg-[#00004d] text-white text-sm font-medium hover:bg-[#000066]">
+          <button type="submit" title="Add the observation to the report"
+            className="mt-3 px-4 py-2 rounded-lg bg-gradient-to-r from-[#0b1f3a] to-[#1d4f8b] text-white text-sm font-medium card-lift">
             Add to report
           </button>
         </form>
