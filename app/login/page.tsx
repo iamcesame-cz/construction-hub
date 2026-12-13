@@ -238,7 +238,8 @@ function LoginForm() {
                 type="button"
                 onClick={googleSignIn}
                 disabled={googleLoading}
-                className="mb-6 flex h-12 w-full items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+                title="Sign in with your Google account"
+                className="mb-6 card-lift flex h-12 w-full items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 shadow-sm hover:border-slate-400 hover:shadow-md disabled:opacity-50 disabled:pointer-events-none transition-all"
               >
                 <GoogleIcon />
                 <span className="ml-2">{googleLoading ? "Redirecting to Google…" : "Continue with Google"}</span>
@@ -277,7 +278,7 @@ function LoginForm() {
                     <label htmlFor="login-password" className="text-sm font-medium text-slate-900">
                       Password
                     </label>
-                    <span className="text-xs text-[#1d7ec2] hover:underline cursor-pointer">Forgot password?</span>
+                    <span title="Recover your password (coming soon)" className="text-xs text-[#3b9de0] hover:underline cursor-pointer">Forgot password?</span>
                   </div>
                   <div className="relative">
                     <LockIcon />
@@ -296,7 +297,8 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex h-12 w-full items-center justify-center rounded-lg bg-[#0b1f3a] text-sm font-medium text-white shadow-sm hover:bg-[#122b4e] disabled:opacity-50 disabled:pointer-events-none transition-colors"
+                  title="Log in with your email and password"
+                  className="card-lift flex h-12 w-full items-center justify-center rounded-lg bg-gradient-to-br from-[#0b1f3a] to-[#1d4f8b] text-sm font-medium text-white shadow-[0_8px_18px_-8px_rgba(11,31,58,0.6)] hover:shadow-[0_12px_24px_-8px_rgba(11,31,58,0.7)] disabled:opacity-50 disabled:pointer-events-none transition-all"
                 >
                   {saving ? "Logging in..." : "Log in"}
                 </button>
@@ -304,7 +306,7 @@ function LoginForm() {
 
               <p className="mt-6 text-center text-sm text-slate-500">
                 Don&apos;t have an account?{" "}
-                <span className="font-medium text-[#1d7ec2] hover:underline cursor-pointer">Create one</span>
+                <span title="Create a new account (coming soon)" className="font-medium text-[#3b9de0] hover:underline cursor-pointer">Create one</span>
               </p>
             </div>
           </div>

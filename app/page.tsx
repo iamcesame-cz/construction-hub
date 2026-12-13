@@ -35,7 +35,19 @@ export default function Dashboard() {
   }, []);
 
   if (!loaded) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400">Loading dashboard…</p>;
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="shimmer h-[104px] rounded-xl border border-slate-200/60" />
+          ))}
+        </div>
+        <div className="shimmer h-64 rounded-2xl border border-slate-200/60" />
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-center animate-pulse-soft">
+          Loading dashboard…
+        </p>
+      </div>
+    );
   }
 
   const activeProjects = projects.filter((p) => p.status === "active");
@@ -58,64 +70,72 @@ export default function Dashboard() {
     .slice(0, 5);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Active Projects"
           value={String(activeProjects.length)}
           sub={`of ${projects.length}`}
           variant="white"
+          description="Projects currently in progress"
         />
         <KpiCard
           label="Total Budget"
           value={formatCurrency(totalBudget)}
           sub={`Spent: ${formatCurrency(totalSpent)}`}
           variant="amber"
+          description="Aggregate budget and spend across projects"
         />
         <KpiCard
           label="Tasks"
           value={String(tasks.filter((t) => t.status !== "done").length)}
           sub="Awaiting completion"
           variant="navy"
+          description="Open tasks not yet marked done"
         />
         <KpiCard
           label="Workers On Site"
           value={String(workers.length)}
           sub="In system"
           variant="rose"
+          description="Crew members registered in the system"
         />
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Notifications"
           value={String(alerts.filter((a) => !a.read).length)}
           sub="Require attention"
           variant="rose"
+          description="Unread alerts needing a response"
         />
         <KpiCard
           label="Low Stock"
           value={String(lowStock.length)}
           sub="Materials running low"
           variant="amber"
+          description="Materials at or below minimum stock"
         />
         <KpiCard
           label="Avg Progress"
           value={`${avgProgress}%`}
           sub="Active projects"
           variant="navy"
+          description="Mean completion across active projects"
         />
         <KpiCard
           label="Urgent Tasks"
           value={String(urgentTasks.length)}
           sub="Priority: urgent"
           variant="white"
+          description="Tasks flagged urgent and not yet done"
         />
       </div>
 
       {/* Rows */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="stagger grid grid-cols-1 xl:grid-cols-3 gap-6" style={{ animationDelay: "0.15s" }}>
         {/* Projects */}
         <div className="xl:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
@@ -124,7 +144,8 @@ export default function Dashboard() {
             </h2>
             <a
               href="/projects"
-              className="text-sm text-[#00004d] hover:text-[#000066]"
+              title="View all projects"
+              className="text-sm font-medium text-[#3b9de0] hover:text-[#0b1f3a] hover:translate-x-0.5 transition-all inline-block"
             >
               All →
             </a>

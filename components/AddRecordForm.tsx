@@ -60,13 +60,14 @@ export default function AddRecordForm({
   }
 
   const inputCls =
-    "px-3 py-2 rounded-xl border border-[#e2e8f0] bg-white text-[#0f172a] text-sm focus:outline-none focus:ring-2 focus:ring-[#9696e9]";
+    "px-3 py-2 rounded-xl border border-slate-200 bg-white text-[#0f172a] text-sm focus:outline-none focus:ring-2 focus:ring-[#3b9de0]/40 focus:border-[#3b9de0] transition-colors";
 
   if (!open)
     return (
       <button
         onClick={() => setOpen(true)}
-        className="px-4 py-2 rounded-lg bg-[#00004d] text-white text-sm font-medium hover:bg-[#000066] transition-colors"
+        title={`Open the form to add a new ${title.toLowerCase()}`}
+        className="card-lift px-4 py-2 rounded-lg bg-gradient-to-br from-[#0b1f3a] to-[#1d4f8b] text-white text-sm font-medium shadow-[0_6px_16px_-6px_rgba(11,31,58,0.5)] hover:shadow-[0_10px_20px_-6px_rgba(11,31,58,0.6)]"
       >
         + {title}
       </button>
@@ -111,15 +112,17 @@ export default function AddRecordForm({
           <div className="flex gap-2">
             <button
               type="submit"
+              title="Save the new record"
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-[#00004d] text-white text-sm font-medium hover:bg-[#000066] disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-gradient-to-br from-[#0b1f3a] to-[#1d4f8b] text-white text-sm font-medium hover:shadow-[0_8px_18px_-6px_rgba(11,31,58,0.6)] transition-shadow disabled:opacity-50"
             >
               {saving ? "Saving…" : "Save"}
             </button>
             <button
               type="button"
+              title="Cancel and close the form"
               onClick={() => setOpen(false)}
-              className="px-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50"
+              className="px-4 py-2 rounded-xl border border-slate-200 text-sm text-gray-600 hover:bg-slate-50 hover:border-slate-300 transition-colors"
             >
               Cancel
             </button>
