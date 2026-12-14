@@ -30,7 +30,6 @@ export default function Dashboard() {
   const [finances, setFinances] = useState<FinancialEntry[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [openProject, setOpenProject] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -152,13 +151,12 @@ export default function Dashboard() {
               Workers
             </a>
           </nav>
-          <button
-            onClick={() => setOpenProject(true)}
+          <a
+            href="#add-project"
             className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity"
-            aria-label="Add new project"
           >
             New Project
-          </button>
+          </a>
         </div>
       </header>
 
@@ -455,14 +453,13 @@ export default function Dashboard() {
         </section>
 
         {/* Add Project form */}
-        <section className="mb-8">
+        <section id="add-project" className="mb-8">
           <AddRecordForm
             title="New Project"
             idPrefix="PRJ"
             table="projects"
             fields={projectFields}
             defaults={{ status: "active" }}
-            onAdded={() => setLoaded(false)}
           />
         </section>
       </div>
